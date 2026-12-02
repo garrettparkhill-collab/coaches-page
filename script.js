@@ -115,6 +115,15 @@ form.addEventListener('submit', (event) => {
     form.reset();
 });
 
+//---- Rounding for ~est. 1RM ----//
+function roundToPlate(weight, unit) {
+    const increment = unit === 'kg' ? 2.5 : 5;
+    return Math.round(weight / increment) * increment;
+}
+
+//---- % chart ----//
+const percentages = [95, 90, 85, 80, 75, 70, 65, 60];
+
 //---- 1RM Calculator ---- //
 
 const oneRmForm = document.querySelector('#onerm-form');
@@ -127,8 +136,22 @@ oneRmForm.addEventListener('submit', (event) => {
     const unit = document.querySelector('#onerm-unit').value;
     const oneRm = weight * (1 + reps / 30);
     const increment = unit === 'kg' ? 2.5 : 5;
-    const rounded = Math.round(oneRm / increment) * increment;
+    const rounded = roundToPlate(oneRm, unit);
     document.querySelector('#onerm-result').textContent = `Estimated 1RM: ${rounded} ${unit}`;
+
+    const percentBody = document.querySelector('#percent-body');
+    percentBody.replaceChildren();
+
+    percentages.forEach((percent) => {
+        const row = document.createElement('tr');
+        const percentCell = document.createElement('td');
+        percentCell.textContent = `${percent}%`;
+        const weight = roundToPlate(oneRm * percent / 100, unit);
+        const weightCell = document.createElement('td');
+        weightCell.textContent = `${weight} ${unit}`;
+    });
+
+    document.querySelector('#percent-table').hidden = false;
 });
 
 //---- views ----//
